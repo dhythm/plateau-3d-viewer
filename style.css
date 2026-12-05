@@ -1,5 +1,6 @@
 :root { color-scheme: light; font: 15px/1.5 system-ui, sans-serif; color: #203b3d; background: #f7faf9; accent-color: #146b62; }
 * { box-sizing: border-box; }
+html, body { overflow: hidden; overscroll-behavior: none; }
 body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
 header { display: flex; align-items: center; gap: .8rem; padding: .65rem 1.2rem; border-bottom: 1px solid #ccd9d6; background: white; }
 .mark { background: #155a54; color: white; border-radius: .5rem; font-size: 1.8rem; text-align: center; width: 2.7rem; }
@@ -7,8 +8,8 @@ small { color: #52716d; font-size: .72rem; font-weight: 650; letter-spacing: .08
 h1, h2, dl, dd, p { margin: 0; }
 h1 { font-size: 1.22rem; } h2 { font-size: 1.05rem; }
 main { flex: 1; min-height: 0; display: flex; }
-#controls { width: 18rem; flex: none; overflow: auto; }
-summary { padding: .9rem 1.2rem; cursor: pointer; font-weight: 700; }
+#controls { width: 18rem; flex: none; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+summary { position: sticky; top: 0; z-index: 1; background: #f7faf9; padding: .9rem 1.2rem; cursor: pointer; font-weight: 700; }
 .settings { padding: 0 1.2rem 1rem; }
 .settings > label, legend, .forecast label { display: block; font-size: .85rem; font-weight: 650; margin-bottom: .35rem; }
 select, button, #station { color: inherit; font: inherit; }
@@ -31,13 +32,18 @@ input[type=range] { width: 100%; margin: .6rem 0; }
 .metrics { display: flex; flex-wrap: wrap; gap: .5rem; } .metrics div { flex: 1 0 6rem; padding: .55rem .75rem; background: #e9f1ee; border-radius: .35rem; }
 .metrics dt, #weather-status { font-size: .82rem; } .metrics dd { font-size: 1.25rem; font-weight: 650; }
 #weather-status:not(:empty) { margin-top: .6rem; }
-.map { flex: 1; min-width: 0; position: relative; background: #dce9eb; }
-#viewer { position: absolute; inset: 0; }
+.map { flex: 1; min-width: 0; min-height: 0; position: relative; background: #dce9eb; }
+#viewer { position: absolute; inset: 0; min-height: 0; }
+#viewer, #viewer canvas, .cesium-widget, .cesium-widget canvas { touch-action: none; }
 .overlay { position: absolute; background: #fffffff5; padding: .65rem .85rem; border-radius: .45rem; box-shadow: 0 2px 9px #172b3525; font-size: .85rem; }
 .camera-controls { position: absolute; right: .7rem; bottom: .7rem; z-index: 1; display: flex; flex-direction: column; gap: .45rem; }
 .camera-controls button { width: 48px; height: 48px; background: #fffffff5; border: 1px solid #ccd9d6; border-radius: .45rem; box-shadow: 0 2px 9px #172b3525; font-size: 1.3rem; cursor: pointer; }
 .camera-controls button:hover { background: #edf3f1; }
 .hint { bottom: .7rem; left: 50%; transform: translateX(-50%); padding: .25rem .5rem; font-size: .75rem; white-space: nowrap; pointer-events: none; }
+.hint-touch { display: none; }
+@media (pointer: coarse) {
+  .hint-touch { display: inline; } .hint-mouse { display: none; }
+}
 .status { top: .7rem; left: .7rem; max-width: calc(100% - 1.4rem); } .status:empty { display: none; }
 .attributes { right: .7rem; top: 3.8rem; width: min(20rem, 92%); max-height: 48%; overflow: auto; overflow-wrap: anywhere; }
 .attributes button { float: right; cursor: pointer; background: none; border: 0; padding: 0 .5rem; font-size: 1.2rem; }

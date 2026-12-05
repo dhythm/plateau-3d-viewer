@@ -424,6 +424,11 @@ function init() {
       geocoder: false, timeline: false, animation: false, homeButton: false, sceneModePicker: false,
       navigationHelpButton: false, fullscreenButton: false, infoBox: false, selectionIndicator: false,
     });
+    const controller = viewer.scene.screenSpaceCameraController;
+    const gestures = Cesium.CameraEventType;
+    controller.rotateEventTypes = gestures.LEFT_DRAG;
+    controller.zoomEventTypes = [gestures.RIGHT_DRAG, gestures.WHEEL, gestures.PINCH];
+    byId('controls').addEventListener('toggle', () => viewer.resize());
     viewer.shadows = true;
     viewer.scene.skyAtmosphere.show = true;
     viewer.scene.fog.enabled = true;
