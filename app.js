@@ -79,7 +79,10 @@ const CONFIG = {
     ['新小岩駅', 139.857, 35.717, '13123'],
     ['葛西駅', 139.873, 35.664, '13123'],
   ].map(([name, lon, lat, area]) => ({ name, lon, lat, area })),
-  imagery: 'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',
+  imagery: {
+    photo: 'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',
+    std: 'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',
+  },
   forecast: 'https://api.open-meteo.com/v1/forecast',
   timezone: 'Asia/Tokyo',
   screenError: { lod1: 16, lod2: 32 },
@@ -96,6 +99,16 @@ const hourlyFields = [...Object.keys(CONFIG.layers), 'precipitation'];
 let viewer, tileset, hourly, weatherRequest;
 let tileVersion = 0;
 let particles, tour, baseImagery;
+let heightStyle;
+
+function changeBasemap() {
+  const brightness = baseImagery?.brightness ?? 1;
+  if (baseImagery) viewer.imageryLayers.remove(baseImagery);
+  baseImagery = viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+    url: CONFIG.imagery[checked('basemap')], maximumLevel: 18, credit: '地理院タイル（国土地理院）',
+  }));
+  baseImagery.brightness = brightness;
+}
 
 function mapFocus() {
   const { camera, canvas, scene } = viewer;
@@ -129,12 +142,16 @@ function zoomBy(factor) {
   camera.flyTo({ destination, duration: .4, orientation: { heading: camera.heading, pitch: camera.pitch, roll: camera.roll } });
 }
 
+function areaViewOffset() {
+  return new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-30), 5200);
+}
+
 function homeView() {
   stopTour();
   if (!viewer) return;
   const center = Cesium.Cartesian3.fromDegrees(area().lon, area().lat);
   viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(center, 0), {
-    offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-42), 4200), duration: .8,
+    offset: areaViewOffset(), duration: .8,
   });
 }
 
@@ -244,6 +261,25 @@ function interpolate(value, stops) {
   return stops[stops.length - 1][1];
 }
 
+function buildingStyle(active, layer, value, brightness) {
+  if (active) return new Cesium.Cesium3DTileStyle({
+    color: `color('${interpolate(value, layer.stops)}') * vec4(${brightness}, ${brightness}, ${brightness}, 1.0)`,
+  });
+  if (checked('lod') !== 'lod1') return undefined;
+  return heightStyle ??= new Cesium.Cesium3DTileStyle({
+    defines: { height: "Number(${feature['bldg:measuredHeight']})" },
+    color: { conditions: [
+      ['${height} >= 150', "color('#7288ad')"],
+      ['${height} >= 100', "color('#8ba1c0')"],
+      ['${height} >= 60', "color('#a7b8cb')"],
+      ['${height} >= 35', "color('#bfc9cd')"],
+      ['${height} >= 20', "color('#d5cbb8')"],
+      ['${height} >= 10', "color('#e2d2b4')"],
+      ['true', "color('#ecdcbf')"],
+    ] },
+  });
+}
+
 function renderForecast() {
   const index = Number(byId('hour').value);
   const time = hourly?.time[index]?.replace('T', ' ') ?? '—';
@@ -261,9 +297,7 @@ function renderForecast() {
   const active = Boolean(layer && Number.isFinite(value));
   const brightness = updateWeatherScene(mode, index);
   if (baseImagery) baseImagery.brightness = brightness;
-  if (tileset) tileset.style = active ? new Cesium.Cesium3DTileStyle({
-    color: `color('${interpolate(value, layer.stops)}') * vec4(${brightness}, ${brightness}, ${brightness}, 1.0)`,
-  }) : undefined;
+  if (tileset) tileset.style = buildingStyle(active, layer, value, brightness);
   byId('legend').hidden = !active;
   if (!active) return;
   const min = layer.stops[0][0];
@@ -372,8 +406,7 @@ function changeArea(station) {
     });
   } else if (viewer) {
     viewer.camera.cancelFlight();
-    viewer.camera.lookAt(Cesium.Cartesian3.fromDegrees(area().lon, area().lat),
-      new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-42), 4200));
+    viewer.camera.lookAt(Cesium.Cartesian3.fromDegrees(area().lon, area().lat), areaViewOffset());
     viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
   }
   loadTiles();
@@ -392,6 +425,12 @@ function init() {
       navigationHelpButton: false, fullscreenButton: false, infoBox: false, selectionIndicator: false,
     });
     viewer.shadows = true;
+    viewer.scene.skyAtmosphere.show = true;
+    viewer.scene.fog.enabled = true;
+    viewer.scene.fog.density = 0.00018;
+    viewer.scene.globe.showGroundAtmosphere = true;
+    viewer.scene.postProcessStages.fxaa.enabled = true;
+    // 大規模な3D Tilesでは負荷と描画の乱れを避けるため、アンビエントオクルージョンは使わない。
     viewer.shadowMap.enabled = true;
     viewer.clock.shouldAnimate = false;
     viewer.canvas.addEventListener('pointerdown', stopTour, true);
@@ -401,7 +440,8 @@ function init() {
     byId('zoom-out').addEventListener('click', () => zoomBy(1.8));
     byId('home-view').addEventListener('click', homeView);
     byId('tour').disabled = false;
-    baseImagery = viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({ url: CONFIG.imagery, maximumLevel: 18, credit: '地理院タイル（国土地理院）' }));
+    changeBasemap();
+    document.querySelectorAll('input[name="basemap"]').forEach(input => input.addEventListener('change', changeBasemap));
     viewer.screenSpaceEventHandler.setInputAction(event => showProperties(event.position), Cesium.ScreenSpaceEventType.LEFT_CLICK);
   } catch (error) { byId('tile-status').textContent = '3D地図を初期化できませんでした。接続とWebGL対応を確認してください。'; }
   byId('area').addEventListener('change', () => {

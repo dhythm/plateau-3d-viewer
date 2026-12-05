@@ -20,6 +20,10 @@
         <label for="station">駅名検索</label><input id="station" type="search" list="stations" placeholder="例：豊洲駅">
         <datalist id="stations"></datalist>
         <button type="button" id="tour" disabled>カメラツアー開始</button>
+        <fieldset><legend>背景地図</legend><div class="segments">
+          <label><input type="radio" name="basemap" value="photo" checked><span>航空写真</span></label>
+          <label><input type="radio" name="basemap" value="std"><span>標準地図</span></label>
+        </div></fieldset>
         <fieldset><legend>建物の詳細度</legend><div class="segments">
           <label><input type="radio" name="lod" value="lod1" checked><span>LOD1</span></label>
           <label><input type="radio" name="lod" value="lod2"><span>LOD2</span></label>
