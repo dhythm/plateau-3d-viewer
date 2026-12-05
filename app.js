@@ -111,6 +111,33 @@ function stopTour() {
   byId('tour').textContent = 'カメラツアー開始';
 }
 
+function zoomBy(factor) {
+  stopTour();
+  if (!viewer) return;
+  const { camera, scene } = viewer;
+  const focus = mapFocus();
+  const distance = Cesium.Cartesian3.distance(camera.positionWC, focus);
+  if (!distance) return;
+  const range = Cesium.Math.clamp(distance * factor, 30, 30000);
+  const destination = Cesium.Cartesian3.lerp(focus, camera.positionWC, range / distance, new Cesium.Cartesian3());
+  const ellipsoid = scene.globe.ellipsoid;
+  const location = ellipsoid.cartesianToCartographic(destination);
+  if (location.height < 2) {
+    location.height = 2;
+    ellipsoid.cartographicToCartesian(location, destination);
+  }
+  camera.flyTo({ destination, duration: .4, orientation: { heading: camera.heading, pitch: camera.pitch, roll: camera.roll } });
+}
+
+function homeView() {
+  stopTour();
+  if (!viewer) return;
+  const center = Cesium.Cartesian3.fromDegrees(area().lon, area().lat);
+  viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(center, 0), {
+    offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-42), 4200), duration: .8,
+  });
+}
+
 function toggleTour() {
   if (tour) return stopTour();
   const { camera } = viewer;
@@ -370,6 +397,9 @@ function init() {
     viewer.canvas.addEventListener('pointerdown', stopTour, true);
     viewer.canvas.addEventListener('wheel', stopTour, { capture: true, passive: true });
     byId('tour').addEventListener('click', toggleTour);
+    byId('zoom-in').addEventListener('click', () => zoomBy(.55));
+    byId('zoom-out').addEventListener('click', () => zoomBy(1.8));
+    byId('home-view').addEventListener('click', homeView);
     byId('tour').disabled = false;
     baseImagery = viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({ url: CONFIG.imagery, maximumLevel: 18, credit: '地理院タイル（国土地理院）' }));
     viewer.screenSpaceEventHandler.setInputAction(event => showProperties(event.position), Cesium.ScreenSpaceEventType.LEFT_CLICK);

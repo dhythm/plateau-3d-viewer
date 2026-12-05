@@ -39,6 +39,12 @@
     </details>
     <section class="map" aria-label="3D都市地図">
       <div id="viewer"></div>
+      <div class="camera-controls">
+        <button type="button" id="zoom-in" aria-label="拡大">＋</button>
+        <button type="button" id="zoom-out" aria-label="縮小">－</button>
+        <button type="button" id="home-view" aria-label="初期位置に戻る">⌂</button>
+      </div>
+      <p class="overlay hint">ドラッグ：回転 ／ 右ドラッグ：移動 ／ スクロール・ピンチ：拡大縮小</p>
       <p class="overlay status" id="tile-status" role="status"></p>
       <section class="overlay attributes" id="attributes" hidden><button id="close" aria-label="建物属性を閉じる">×</button><h2>建物属性</h2><dl id="properties"></dl><p id="empty">属性情報なし</p></section>
       <section class="overlay legend" id="legend" hidden><strong id="legend-title"></strong><div id="gradient"></div><div class="endpoints"><span id="low"></span><span id="high"></span></div></section>
