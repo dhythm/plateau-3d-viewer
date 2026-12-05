@@ -17,6 +17,9 @@
       <summary>表示設定</summary>
       <div class="settings">
         <label for="area">対象エリア</label><select id="area"></select>
+        <label for="station">駅名検索</label><input id="station" type="search" list="stations" placeholder="例：豊洲駅">
+        <datalist id="stations"></datalist>
+        <button type="button" id="tour" disabled>カメラツアー開始</button>
         <fieldset><legend>建物の詳細度</legend><div class="segments">
           <label><input type="radio" name="lod" value="lod1" checked><span>LOD1</span></label>
           <label><input type="radio" name="lod" value="lod2"><span>LOD2</span></label>
@@ -29,7 +32,7 @@
         <section class="forecast"><small>HOURLY FORECAST</small><h2>時間別予報</h2>
           <label for="hour">予報時刻 <small>日本時間</small></label><output id="timestamp" for="hour">—</output>
           <input id="hour" type="range" min="0" max="0" value="0" step="1" disabled>
-          <dl class="metrics"><div><dt>気温</dt><dd id="temp">—</dd></div><div><dt>降水確率</dt><dd id="rain">—</dd></div></dl>
+          <dl class="metrics"><div><dt>気温</dt><dd id="temp">—</dd></div><div><dt>降水確率</dt><dd id="rain">—</dd></div><div><dt>降水量</dt><dd id="precipitation">—</dd></div></dl>
           <p id="weather-status" role="status"></p>
         </section>
       </div>
