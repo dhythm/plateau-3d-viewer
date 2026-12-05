@@ -1,0 +1,43 @@
+:root { color-scheme: light; font: 15px/1.5 system-ui, sans-serif; color: #203b3d; background: #f7faf9; accent-color: #146b62; }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: .8rem; padding: .65rem 1.2rem; border-bottom: 1px solid #ccd9d6; background: white; }
+.mark { background: #155a54; color: white; border-radius: .5rem; font-size: 1.8rem; text-align: center; width: 2.7rem; }
+small { color: #52716d; font-size: .72rem; font-weight: 650; letter-spacing: .08em; }
+h1, h2, dl, dd, p { margin: 0; }
+h1 { font-size: 1.22rem; } h2 { font-size: 1.05rem; }
+main { flex: 1; min-height: 0; display: flex; }
+#controls { width: 18rem; flex: none; overflow: auto; }
+summary { padding: .9rem 1.2rem; cursor: pointer; font-weight: 700; }
+.settings { padding: 0 1.2rem 1rem; }
+.settings > label, legend, .forecast label { display: block; font-size: .85rem; font-weight: 650; margin-bottom: .35rem; }
+select, button { color: inherit; font: inherit; }
+select { width: 100%; background: white; border: 1px solid #b5c7c3; padding: .5rem; border-radius: .35rem; }
+fieldset { border: 0; margin: 1.15rem 0; padding: 0; }
+.segments { display: flex; position: relative; gap: 2px; background: #e5eeeb; border-radius: .45rem; padding: 3px; }
+.segments label { flex: 1; text-align: center; cursor: pointer; }
+.segments input { position: absolute; opacity: 0; width: 1px; }
+.segments span { display: block; border-radius: .3rem; font-size: .88rem; padding: .55rem 0; }
+.segments input:checked + span { color: white; background: #155f58; }
+.segments input:focus-visible + span { outline: 3px solid #217fc6; }
+.segments input:disabled + span { opacity: .55; cursor: default; }
+.forecast { padding-top: 1rem; border-top: 1px solid #ccd9d6; }
+.forecast label { margin-top: .9rem; } output { font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; margin: .6rem 0; }
+.metrics { display: flex; gap: .5rem; } .metrics div { flex: 1; padding: .55rem .75rem; background: #e9f1ee; border-radius: .35rem; }
+.metrics dt, #weather-status { font-size: .82rem; } .metrics dd { font-size: 1.25rem; font-weight: 650; }
+#weather-status:not(:empty) { margin-top: .6rem; }
+.map { flex: 1; min-width: 0; position: relative; background: #dce9eb; }
+#viewer { position: absolute; inset: 0; }
+.overlay { position: absolute; background: #fffffff5; padding: .65rem .85rem; border-radius: .45rem; box-shadow: 0 2px 9px #172b3525; font-size: .85rem; }
+.status { top: .7rem; left: .7rem; max-width: calc(100% - 1.4rem); } .status:empty { display: none; }
+.attributes { right: .7rem; top: 3.8rem; width: min(20rem, 92%); max-height: 48%; overflow: auto; overflow-wrap: anywhere; }
+.attributes button { float: right; cursor: pointer; background: none; border: 0; padding: 0 .5rem; font-size: 1.2rem; }
+.attributes dt { margin-top: .4rem; font-weight: 650; } .attributes dd { white-space: pre-wrap; }
+.legend { left: .7rem; bottom: 2.6rem; width: min(14rem, 80%); pointer-events: none; }
+#gradient { height: .55rem; margin: .35rem 0 .15rem; border-radius: .3rem; } .endpoints { display: flex; justify-content: space-between; }
+footer { background: white; padding: .4rem 1rem; font-size: .72rem; color: #425c59; } a { color: inherit; }
+@media (max-width: 680px) {
+  main { flex-direction: column; } #controls { width: 100%; max-height: 40%; }
+  summary { padding: .6rem 1rem; } header { padding: .45rem 1rem; } footer { padding: .3rem .7rem; }
+}
